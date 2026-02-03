@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel/CSV Operations Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            background: #f8f9ff;
+            transition: all 0.3s;
+        }
+        
+        .upload-section:hover {
+            border-color: #5568d3;
+            background: #f0f2ff;
+        }
+        
+        .upload-section input[type="file"] {
+            display: none;
+        }
+        
+        .upload-label {
+            background: #667eea;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-block;
+            font-size: 1.1em;
+            transition: background 0.3s;
+        }
+        
+        .upload-label:hover {
+            background: #5568d3;
+        }
+        
+        .file-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            display: none;
+            color: #2e7d32;
+            font-weight: 500;
+        }
+        
+        .operations-section {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .operation-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+        
+        .operation-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .operation-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .operation-card p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-success {
+            background: #4caf50;
+        }
+        
+        .btn-success:hover {
+            background: #45a049;
+        }
+        
+        input[type="text"], select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            margin-right: 10px;
+            margin-top: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .names-input {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        select {
+            min-width: 200px;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Loading Spinner */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .loading-spinner {
+            text-align: center;
+            color: white;
+        }
+        
+        .spinner {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .names-input {
+                width: 100%;
+            }
+            
+            select {
+                width: 100%;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Excel/CSV Operations Tool</h1>
+        
+        <div class="upload-section">
+            <label for="fileInput" class="upload-label">📁 Choose Excel or CSV File</label>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+            <div id="fileInfo" class="file-info"></div>
+        </div>
+        
+        <div id="operations" class="operations-section">
+            <!-- Data Cleaning Section -->
+            <h2 style="color: #667eea; margin-top: 20px; margin-bottom: 15px;">🧹 Data Cleaning</h2>
+            
+            <div class="operation-card">
+                <h3>🗑️ Remove Duplicate Rows</h3>
+                <p>Remove all duplicate rows from your file</p>
+                <button class="btn" onclick="removeDuplicates()">Remove Duplicates</button>
+            </div>
+            
+            <div class="operation-card">
+                <h3>🧼 Remove Empty Rows</h3>
+                <p>Remove all rows where all cells are empty</p>
+                <button class="btn" onclick="removeEmptyRows()">Remove Empty Rows</button>
+            </div>
+            
+            <div class="operation-card">
+                <h3>✂️ Trim Extra Spaces</h3>
+                <p>Remove leading and trailing spaces from all cells</p>
+                <button class="btn" onclick="trimSpaces()">Trim Spaces</button>
+            </div>
+            
+            <!-- HR Operations Section -->
+            <h2 style="color: #667eea; margin-top: 30px; margin-bottom: 15px;">👥 HR Operations</h2>
+            
+            <div class="operation-card">
+                <h3>👥 Distribute Rows to Users</h3>
+                <p>Add 'Assigned to' column and distribute rows equally among HR team members</p>
+                <div class="input-group">
+                    <input type="text" id="userNames" class="names-input" placeholder="Enter names (comma separated, e.g., John, Jane, Mike)">
+                    <button class="btn" onclick="distributeRows()">Distribute</button>
+                </div>
+            </div>
+            
+            <div class="operation-card">
+                <h3>📂 Split by Department/Status</h3>
+                <p>Split data into multiple files based on a column value (e.g., by department, status, location)</p>
+                <div class="input-group">
+                    <select id="splitColumn">
+                        <option value="">Select column...</option>
+                    </select>
+                    <button class="btn" onclick="splitByColumn()">Split Files</button>
+                </div>
+            </div>
+            
+            <div class="operation-card">
+                <h3>🔍 Filter Employee Data</h3>
+                <p>Filter rows based on specific criteria (e.g., department, status, location)</p>
+                <div class="input-group">
+                    <select id="filterColumn">
+                        <option value="">Select column...</option>
+                    </select>
+                    <input type="text" id="filterValue" placeholder="Search value">
+                    <button class="btn" onclick="filterData()">Filter</button>
+                </div>
+            </div>
+            
+            <!-- Data Manipulation Section -->
+            <h2 style="color: #667eea; margin-top: 30px; margin-bottom: 15px;">🔧 Data Manipulation</h2>
+            
+            <div class="operation-card">
+                <h3>🔤 Sort Data</h3>
+                <p>Sort all rows by a specific column (e.g., by name, date, department)</p>
+                <div class="input-group">
+                    <select id="sortColumn">
+                        <option value="">Select column...</option>
+                    </select>
+                    <select id="sortOrder">
+                        <option value="true">Ascending ⬆️</option>
+                        <option value="false">Descending ⬇️</option>
+                    </select>
+                    <button class="btn" onclick="sortData()">Sort</button>
+                </div>
+            </div>
+            
+            <div class="operation-card">
+                <h3>🔗 Merge Columns</h3>
+                <p>Combine multiple columns into one (e.g., First Name + Last Name = Full Name)</p>
+                <div class="input-group">
+                    <select id="mergeColumn1" style="min-width: 150px;">
+                        <option value="">Column 1...</option>
+                    </select>
+                    <select id="mergeColumn2" style="min-width: 150px;">
+                        <option value="">Column 2...</option>
+                    </select>
+                    <input type="text" id="mergeSeparator" placeholder="Separator (e.g., space)" value=" " style="width: 120px;">
+                    <input type="text" id="mergeNewName" placeholder="New column name" style="width: 150px;">
+                    <button class="btn" onclick="mergeColumns()">Merge</button>
+                </div>
+            </div>
+            
+            <div class="operation-card">
+                <h3>➕ Add New Column</h3>
+                <p>Add a new column with a default value (e.g., Status, Notes, Year)</p>
+                <div class="input-group">
+                    <input type="text" id="newColumnName" placeholder="Column name">
+                    <input type="text" id="defaultValue" placeholder="Default value (optional)">
+                    <button class="btn" onclick="addColumn()">Add Column</button>
+                </div>
+            </div>
+            
+            <!-- Text Formatting Section -->
+            <h2 style="color: #667eea; margin-top: 30px; margin-bottom: 15px;">✏️ Text Formatting</h2>
+            
+            <div class="operation-card">
+                <h3>🔠 Capitalize/Format Text</h3>
+                <p>Format text in selected columns (UPPERCASE, lowercase, Title Case)</p>
+                <div class="input-group">
+                    <select id="capitalizeColumn" multiple style="min-height: 80px; width: 200px;">
+                    </select>
+                    <select id="caseType">
+                        <option value="title">Title Case</option>
+                        <option value="upper">UPPERCASE</option>
+                        <option value="lower">lowercase</option>
+                    </select>
+                    <button class="btn" onclick="capitalizeText()">Format Text</button>
+                </div>
+                <small style="color: #666;">Hold Ctrl/Cmd to select multiple columns</small>
+            </div>
+            
+            <div class="operation-card">
+                <h3>🔄 Find and Replace</h3>
+                <p>Find and replace text in a specific column or entire file</p>
+                <div class="input-group">
+                    <select id="replaceColumn">
+                        <option value="all">All Columns</option>
+                    </select>
+                    <input type="text" id="findText" placeholder="Find text">
+                    <input type="text" id="replaceText" placeholder="Replace with">
+                    <button class="btn" onclick="findReplace()">Replace</button>
+                </div>
+            </div>
+            
+            <!-- Statistics Section -->
+            <h2 style="color: #667eea; margin-top: 30px; margin-bottom: 15px;">📊 Statistics & Analysis</h2>
+            
+            <div class="operation-card">
+                <h3>📈 View Data Statistics</h3>
+                <p>Get detailed statistics about your data (row count, missing values, duplicates)</p>
+                <button class="btn" onclick="getStatistics()">View Statistics</button>
+                <div id="statsDisplay" style="margin-top: 15px; display: none; background: #f0f8ff; padding: 15px; border-radius: 6px; max-height: 400px; overflow-y: auto;"></div>
+            </div>
+        </div>
+        
+        <div id="message" class="message"></div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <div class="loading-text" id="loadingText">Processing...</div>
+        </div>
+    </div>
+    
+    <script>
+        let currentFilename = '';
+        let availableColumns = [];
+        
+        // Loading overlay functions
+        function showLoading(text = 'Processing...') {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+        
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            showLoading('Uploading file...');
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    currentFilename = data.filename;
+                    availableColumns = data.columns;
+                    
+                    document.getElementById('fileInfo').style.display = 'block';
+                    document.getElementById('fileInfo').innerHTML = `
+                        <strong>✅ File uploaded:</strong> ${data.filename}<br>
+                        <strong>📊 Rows:</strong> ${data.row_count}<br>
+                        <strong>📋 Columns:</strong> ${data.columns.length} (${data.columns.join(', ')})
+                    `;
+                    
+                    // Populate sort column dropdown
+                    const sortSelect = document.getElementById('sortColumn');
+                    sortSelect.innerHTML = '<option value="">Select column...</option>';
+                    data.columns.forEach(col => {
+                        const option = document.createElement('option');
+                        option.value = col;
+                        option.textContent = col;
+                        sortSelect.appendChild(option);
+                    });
+                    
+                    // Populate filter column dropdown
+                    const filterSelect = document.getElementById('filterColumn');
+                    filterSelect.innerHTML = '<option value="">Select column...</option>';
+                    data.columns.forEach(col => {
+                        const option = document.createElement('option');
+                        option.value = col;
+                        option.textContent = col;
+                        filterSelect.appendChild(option);
+                    });
+                    
+                    // Populate split column dropdown
+                    const splitSelect = document.getElementById('splitColumn');
+                    splitSelect.innerHTML = '<option value="">Select column...</option>';
+                    data.columns.forEach(col => {
+                        const option = document.createElement('option');
+                        option.value = col;
+                        option.textContent = col;
+                        splitSelect.appendChild(option);
+                    });
+                    
+                    // Populate merge column dropdowns
+                    const mergeSelect1 = document.getElementById('mergeColumn1');
+                    const mergeSelect2 = document.getElementById('mergeColumn2');
+                    mergeSelect1.innerHTML = '<option value="">Column 1...</option>';
+                    mergeSelect2.innerHTML = '<option value="">Column 2...</option>';
+                    data.columns.forEach(col => {
+                        const option1 = document.createElement('option');
+                        option1.value = col;
+                        option1.textContent = col;
+                        mergeSelect1.appendChild(option1);
+                        
+                        const option2 = document.createElement('option');
+                        option2.value = col;
+                        option2.textContent = col;
+                        mergeSelect2.appendChild(option2);
+                    });
+                    
+                    // Populate capitalize column dropdown
+                    const capitalizeSelect = document.getElementById('capitalizeColumn');
+                    capitalizeSelect.innerHTML = '';
+                    data.columns.forEach(col => {
+                        const option = document.createElement('option');
+                        option.value = col;
+                        option.textContent = col;
+                        capitalizeSelect.appendChild(option);
+                    });
+                    
+                    // Populate replace column dropdown
+                    const replaceSelect = document.getElementById('replaceColumn');
+                    replaceSelect.innerHTML = '<option value="all">All Columns</option>';
+                    data.columns.forEach(col => {
+                        const option = document.createElement('option');
+                        option.value = col;
+                        option.textContent = col;
+                        replaceSelect.appendChild(option);
+                    });
+                    
+                    document.getElementById('operations').style.display = 'block';
+                    showMessage('✅ File uploaded successfully! Choose an operation below.', 'success');
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Upload failed: ' + error, 'error');
+            });
+        });
+        
+        function removeDuplicates() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            showLoading('Removing duplicates...');
+            
+            fetch('/remove_duplicates', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filename: currentFilename})
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showMessage(`✅ Removed ${data.removed} duplicate row(s). ${data.remaining} rows remaining. File downloaded!`, 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function distributeRows() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            const namesInput = document.getElementById('userNames').value;
+            const names = namesInput.split(',').map(n => n.trim()).filter(n => n);
+            
+            if (names.length < 2) {
+                showMessage('❌ Please enter at least 2 names separated by commas', 'error');
+                return;
+            }
+            
+            showLoading('Distributing rows to team members...');
+            
+            fetch('/distribute_rows', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filename: currentFilename, names: names})
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showMessage(`✅ Rows distributed equally among ${names.length} users. File downloaded!`, 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function trimSpaces() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            showLoading('Trimming spaces...');
+            
+            fetch('/trim_spaces', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filename: currentFilename})
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showMessage('✅ Extra spaces trimmed successfully! File downloaded!', 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function sortData() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            const column = document.getElementById('sortColumn').value;
+            if (!column) {
+                showMessage('❌ Please select a column to sort by', 'error');
+                return;
+            }
+            
+            const ascending = document.getElementById('sortOrder').value === 'true';
+            
+            showLoading('Sorting data by ' + column + '...');
+            
+            fetch('/sort_data', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filename: currentFilename, column: column, ascending: ascending})
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    const order = ascending ? 'ascending' : 'descending';
+                    showMessage(`✅ Data sorted by '${column}' in ${order} order! File downloaded!`, 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function removeEmptyRows() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            showLoading('Removing empty rows...');
+            
+            fetch('/remove_empty_rows', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filename: currentFilename})
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showMessage(`✅ Removed ${data.removed} empty row(s). ${data.remaining} rows remaining. File downloaded!`, 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function filterData() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            const column = document.getElementById('filterColumn').value;
+            const value = document.getElementById('filterValue').value;
+            
+            if (!column || !value) {
+                showMessage('❌ Please select a column and enter a search value', 'error');
+                return;
+            }
+            
+            showLoading('Filtering data by ' + value + '...');
+            
+            fetch('/filter_data', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filename: currentFilename, column: column, value: value})
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showMessage(`✅ Filtered ${data.filtered_rows} rows out of ${data.total_rows}. File downloaded!`, 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function mergeColumns() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            const col1 = document.getElementById('mergeColumn1').value;
+            const col2 = document.getElementById('mergeColumn2').value;
+            const separator = document.getElementById('mergeSeparator').value || ' ';
+            const newName = document.getElementById('mergeNewName').value || 'Merged';
+            
+            if (!col1 || !col2) {
+                showMessage('❌ Please select both columns to merge', 'error');
+                return;
+            }
+            
+            showLoading('Merging columns...');
+            
+            fetch('/merge_columns', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    filename: currentFilename, 
+                    columns: [col1, col2], 
+                    separator: separator,
+                    new_column_name: newName
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showMessage(`✅ Columns merged successfully into '${newName}'! File downloaded!`, 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function addColumn() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            const columnName = document.getElementById('newColumnName').value;
+            const defaultValue = document.getElementById('defaultValue').value;
+            
+            if (!columnName) {
+                showMessage('❌ Please enter a column name', 'error');
+                return;
+            }
+            
+            showLoading('Adding new column...');
+            
+            fetch('/add_column', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    filename: currentFilename, 
+                    column_name: columnName,
+                    default_value: defaultValue
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showMessage(`✅ Column '${columnName}' added successfully! File downloaded!`, 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function splitByColumn() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            const column = document.getElementById('splitColumn').value;
+            
+            if (!column) {
+                showMessage('❌ Please select a column to split by', 'error');
+                return;
+            }
+            
+            showLoading('Splitting files by ' + column + '...');
+            
+            fetch('/split_by_column', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filename: currentFilename, column: column})
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    let message = `✅ Split into ${data.files.length} files:\n`;
+                    data.files.forEach(file => {
+                        message += `\n${file.value}: ${file.rows} rows`;
+                        downloadFile(file.name);
+                    });
+                    showMessage(message, 'success');
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function findReplace() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            const column = document.getElementById('replaceColumn').value;
+            const findText = document.getElementById('findText').value;
+            const replaceText = document.getElementById('replaceText').value;
+            
+            if (!findText) {
+                showMessage('❌ Please enter text to find', 'error');
+                return;
+            }
+            
+            showLoading('Finding and replacing text...');
+            
+            fetch('/find_replace', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    filename: currentFilename, 
+                    column: column,
+                    find_text: findText,
+                    replace_text: replaceText
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showMessage(`✅ Text replaced successfully! File downloaded!`, 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function capitalizeText() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            const select = document.getElementById('capitalizeColumn');
+            const selectedColumns = Array.from(select.selectedOptions).map(option => option.value);
+            const caseType = document.getElementById('caseType').value;
+            
+            if (selectedColumns.length === 0) {
+                showMessage('❌ Please select at least one column', 'error');
+                return;
+            }
+            
+            showLoading('Formatting text...');
+            
+            fetch('/capitalize_text', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    filename: currentFilename, 
+                    columns: selectedColumns,
+                    case_type: caseType
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showMessage(`✅ Text formatted successfully! File downloaded!`, 'success');
+                    downloadFile(data.filename);
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function getStatistics() {
+            if (!currentFilename) {
+                showMessage('❌ Please upload a file first', 'error');
+                return;
+            }
+            
+            showLoading('Calculating statistics...');
+            
+            fetch('/get_statistics', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filename: currentFilename})
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    const stats = data.statistics;
+                    let html = '<h4 style="margin-bottom: 10px;">📊 Data Overview</h4>';
+                    html += `<p><strong>Total Rows:</strong> ${stats.total_rows}</p>`;
+                    html += `<p><strong>Total Columns:</strong> ${stats.total_columns}</p>`;
+                    html += `<p><strong>Duplicate Rows:</strong> ${stats.duplicate_rows}</p>`;
+                    html += `<p><strong>Memory Usage:</strong> ${stats.memory_usage}</p>`;
+                    
+                    html += '<h4 style="margin-top: 15px; margin-bottom: 10px;">🔍 Missing Values</h4>';
+                    html += '<ul style="margin-left: 20px;">';
+                    for (const [col, count] of Object.entries(stats.missing_values)) {
+                        if (count > 0) {
+                            html += `<li><strong>${col}:</strong> ${count} missing</li>`;
+                        }
+                    }
+                    html += '</ul>';
+                    
+                    if (Object.keys(stats.value_distribution).length > 0) {
+                        html += '<h4 style="margin-top: 15px; margin-bottom: 10px;">📈 Top Values by Column</h4>';
+                        for (const [col, values] of Object.entries(stats.value_distribution)) {
+                            html += `<p><strong>${col}:</strong></p><ul style="margin-left: 20px;">`;
+                            for (const [value, count] of Object.entries(values)) {
+                                html += `<li>${value}: ${count}</li>`;
+                            }
+                            html += '</ul>';
+                        }
+                    }
+                    
+                    document.getElementById('statsDisplay').innerHTML = html;
+                    document.getElementById('statsDisplay').style.display = 'block';
+                    showMessage('✅ Statistics calculated successfully!', 'success');
+                } else {
+                    showMessage('❌ ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showMessage('❌ Operation failed: ' + error, 'error');
+            });
+        }
+        
+        function downloadFile(filename) {
+            window.open(`/download/${filename}`, '_blank');
+        }
+        
+        function showMessage(msg, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = msg;
+            messageDiv.className = 'message ' + type;
+            messageDiv.style.display = 'block';
+            
+            // Auto-hide success messages after 5 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
